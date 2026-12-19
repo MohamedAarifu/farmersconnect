@@ -1,0 +1,2139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FarmConnect — Working Interactive Prototype</title>
+  <style>
+    /* =========================================================================
+       WARM DAYLIGHT EDITORIAL DESIGN TOKENS (STONE / TERRACOTTA / OLIVE)
+       ========================================================================= */
+    :root {
+      --bg-canvas: #FAF8F5;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F4F1EC;
+      --bg-device-shell: #292524;
+      --bg-device-bezel: #1C1917;
+      --border-stone: #E5E0D8;
+      --border-strong: #D6D0C4;
+      --text-ink: #1C1917;
+      --text-slate: #57534E;
+      --text-muted: #78716C;
+      --accent-rust: #C2410C;
+      --accent-rust-hover: #9A3412;
+      --accent-rust-soft: #FFF7ED;
+      --olive-main: #3F6212;
+      --olive-bg: #F2F7EC;
+      --olive-border: #D9E6C7;
+      --amber-main: #B45309;
+      --amber-bg: #FEF3C7;
+      --amber-border: #FDE68A;
+      --danger-main: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --shadow-card: 0 2px 10px rgba(28, 25, 23, 0.05);
+      --shadow-device: 0 24px 50px rgba(28, 25, 23, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-canvas);
+      color: var(--text-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Tamil", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* TOP STUDIO HEADER */
+    .studio-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-stone);
+      padding: 14px 0;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .studio-header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--accent-rust);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      letter-spacing: -0.4px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .proto-chip {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      background: var(--accent-rust-soft);
+      color: var(--accent-rust);
+      border: 1px solid #FED7AA;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .brand-tag {
+      font-size: 12.5px;
+      color: var(--text-slate);
+    }
+
+    .studio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, input[type="text"], input[type="number"], input[type="password"] {
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text-ink);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-stone);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--accent-rust);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent-rust);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--accent-rust-hover); }
+
+    .btn-olive {
+      background: var(--olive-main);
+      color: #FFFFFF;
+    }
+    .btn-olive:hover { background: #365314; }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      color: var(--text-ink);
+      border-color: var(--border-stone);
+    }
+    .btn-outline:hover { background: var(--bg-subtle); }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .btn-block { width: 100%; }
+
+    /* STEP 1: SEPARATE LOGIN / REGISTER SCREEN */
+    .auth-gate {
+      padding: 28px 0 56px;
+    }
+
+    .auth-gate-banner {
+      max-width: 960px;
+      margin: 0 auto 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-stone);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .auth-gate-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 780px) {
+      .auth-gate-grid { grid-template-columns: 1fr; }
+    }
+
+    .auth-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-stone);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .demo-accounts-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-stone);
+    }
+
+    /* STEP 2: MAIN WORKSPACE STAGE BAR */
+    .stage-bar {
+      padding: 18px 0 10px;
+    }
+
+    .stage-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-stone);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .session-pill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .device-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-stone);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .device-btn {
+      background: transparent;
+      color: var(--text-slate);
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .device-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-ink);
+      box-shadow: 0 1px 3px rgba(28, 25, 23, 0.08);
+    }
+
+    /* 4-STEP PRODUCT FLOW MAP */
+    .flow-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 860px) {
+      .flow-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 480px) {
+      .flow-strip { grid-template-columns: 1fr; }
+    }
+
+    .flow-node {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-stone);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .flow-node.current {
+      opacity: 1;
+      border-color: var(--accent-rust);
+      background: var(--accent-rust-soft);
+      cursor: default;
+    }
+
+    .flow-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .flow-node.current .flow-step-num {
+      background: var(--accent-rust);
+      color: #FFFFFF;
+    }
+
+    .flow-node-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-ink);
+    }
+
+    .flow-node-sub {
+      font-size: 11px;
+      color: var(--text-slate);
+    }
+
+    /* MAIN DEVICE SHOWCASE AREA */
+    .showcase-area {
+      padding: 18px 0 44px;
+    }
+
+    .showcase-layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 410px) 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .showcase-layout.desktop-focus {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 980px) {
+      .showcase-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* MOBILE PHONE FRAME */
+    .phone-outer {
+      background: var(--bg-device-shell);
+      border-radius: 38px;
+      padding: 13px;
+      box-shadow: var(--shadow-device);
+      border: 2px solid #44403C;
+      max-width: 400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .phone-screen {
+      background: var(--bg-canvas);
+      border-radius: 27px;
+      overflow: hidden;
+      min-height: 660px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #1C1917;
+    }
+
+    .phone-notch-bar {
+      background: var(--bg-surface);
+      padding: 8px 16px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-slate);
+      border-bottom: 1px solid var(--border-stone);
+    }
+
+    .phone-island {
+      width: 78px;
+      height: 16px;
+      background: var(--bg-device-bezel);
+      border-radius: 999px;
+    }
+
+    /* DESKTOP / TABLET BROWSER FRAME */
+    .desktop-outer {
+      background: var(--bg-device-shell);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: var(--shadow-device);
+      border: 2px solid #44403C;
+      width: 100%;
+    }
+
+    .desktop-screen {
+      background: var(--bg-canvas);
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 620px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .browser-chrome {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-stone);
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .browser-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #D6D0C4;
+    }
+
+    .browser-url {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-stone);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 11.5px;
+      color: var(--text-slate);
+      flex: 1;
+      max-width: 420px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* INSIDE-APP CHROME & SCREENS */
+    .app-topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-stone);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-screen-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-ink);
+    }
+
+    .app-screen-sub {
+      font-size: 11.5px;
+      color: var(--text-slate);
+    }
+
+    .app-body {
+      padding: 16px;
+      flex: 1;
+    }
+
+    .app-bottom-nav {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-stone);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      padding: 6px 8px;
+      gap: 4px;
+    }
+
+    .app-nav-item {
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-slate);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .app-nav-item.active {
+      background: var(--accent-rust-soft);
+      color: var(--accent-rust);
+    }
+
+    /* VISUAL WIDGETS INSIDE SCREENS */
+    .kpi-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-mini {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-stone);
+      border-radius: var(--radius-md);
+      padding: 10px;
+    }
+
+    .kpi-mini-label {
+      font-size: 10.5px;
+      color: var(--text-slate);
+    }
+
+    .kpi-mini-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-ink);
+      margin-top: 2px;
+    }
+
+    .ui-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-stone);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .ui-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ui-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-ink);
+    }
+
+    .ui-card-meta {
+      font-size: 12px;
+      color: var(--text-slate);
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      background: var(--bg-surface);
+      color: var(--text-slate);
+      border: 1px solid var(--border-stone);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--text-ink);
+      color: #FFFFFF;
+      border-color: var(--text-ink);
+    }
+
+    /* BADGES */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .tag-veg {
+      background: var(--olive-bg);
+      color: var(--olive-main);
+      border: 1px solid var(--olive-border);
+    }
+
+    .tag-nonveg {
+      background: var(--amber-bg);
+      color: var(--amber-main);
+      border: 1px solid var(--amber-border);
+    }
+
+    .tag-surplus {
+      background: var(--accent-rust-soft);
+      color: var(--accent-rust);
+      border: 1px solid #FED7AA;
+    }
+
+    .tag-neutral {
+      background: var(--bg-subtle);
+      color: var(--text-slate);
+      border: 1px solid var(--border-stone);
+    }
+
+    .tag-warn {
+      background: var(--danger-bg);
+      color: var(--danger-main);
+      border: 1px solid #FECACA;
+    }
+
+    .grid-2-inner {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2-inner { grid-template-columns: 1fr; }
+    }
+
+    .field-group {
+      margin-bottom: 10px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-ink);
+      margin-bottom: 4px;
+    }
+
+    .field-group input, .field-group select {
+      width: 100%;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--olive-main);
+      border-radius: 999px;
+    }
+
+    .progress-fill.surplus { background: var(--accent-rust); }
+    .progress-fill.nonveg { background: var(--amber-main); }
+
+    /* MODAL */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.5);
+      z-index: 80;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-stone);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-device);
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--text-ink);
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 26px rgba(28, 25, 23, 0.24);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP STUDIO HEADER -->
+  <header class="studio-header">
+    <div class="wrap studio-header-inner">
+      <div class="brand-lockup">
+        <div class="brand-mark">FC</div>
+        <div>
+          <div class="brand-name">
+            <span>FarmConnect</span>
+            <span class="proto-chip">Working Prototype</span>
+          </div>
+          <div class="brand-tag" data-i18n="headerTag">Direct Supply &amp; Surplus Food Network</div>
+        </div>
+      </div>
+
+      <div class="studio-controls">
+        <select id="langSelect" onchange="setLanguage(this.value)" aria-label="Language">
+          <option value="en">English</option>
+          <option value="ta">தமிழ்</option>
+          <option value="hi">हिन्दी</option>
+          <option value="te">తెలుగు</option>
+          <option value="kn">ಕನ್ನಡ</option>
+          <option value="ml">മലയാളം</option>
+        </select>
+
+        <span class="tag tag-warn" id="loggedOutBadge" data-i18n="statusLoggedOut">Step 1: Sign In</span>
+        <button type="button" class="btn btn-outline btn-sm" id="clockBtn" style="display:none;" onclick="advanceClock12h()" data-i18n="btnClock">+12h</button>
+        <button type="button" class="btn btn-primary btn-sm" id="logoutBtn" style="display:none;" onclick="logoutUser()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: STRICT LOGIN / REGISTER SCREEN (SHOWN FIRST BEFORE MAIN WORKSPACE) -->
+  <section class="auth-gate" id="authGateSection">
+    <div class="wrap">
+      <div class="auth-gate-banner">
+        <div>
+          <div style="font-weight:700; font-size:15px;" data-i18n="gateBannerTitle">Role-Isolated Portal — Sign In to Open Your Workspace</div>
+          <div class="brand-tag" data-i18n="gateBannerSub">Only the task interface belonging to your logged-in account role will open next.</div>
+        </div>
+        <span class="tag tag-veg" data-i18n="gateBannerTag">Seller · Buyer · NGO · Admin</span>
+      </div>
+
+      <div class="auth-gate-grid">
+        <!-- LOGIN CARD -->
+        <div class="auth-card">
+          <div class="ui-card-head" style="margin-bottom:12px;">
+            <div>
+              <h2 class="ui-card-title" style="font-size:17px;" data-i18n="loginHeading">Sign In to Your Account</h2>
+              <div class="ui-card-meta" data-i18n="loginSub">Each role opens only its dedicated workspace.</div>
+            </div>
+            <span class="tag tag-neutral">Role Isolated</span>
+          </div>
+
+          <form onsubmit="handleLogin(event)">
+            <div class="field-group">
+              <label data-i18n="lblRoleCheck">Role Check</label>
+              <select id="loginRole">
+                <option value="">Auto-detect Role</option>
+                <option value="seller">Seller (Farmer / Non-Veg Shop)</option>
+                <option value="buyer">Buyer (Hostel / Restaurant / Caterer)</option>
+                <option value="ngo">NGO / Orphanage</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Username</label>
+              <input type="text" id="loginUsername" placeholder="Enter username" required />
+            </div>
+            <div class="field-group">
+              <label>Password</label>
+              <input type="password" id="loginPassword" placeholder="Enter password" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" data-i18n="btnSignIn">Sign In &amp; Open Main Page</button>
+          </form>
+
+          <!--<div class="demo-accounts-box">
+            <div class="ui-card-meta" style="font-weight:700; margin-bottom:6px;">Sample Separate Logins (Password: Pass@123)</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('seller1','Pass@123','seller')">seller1 (Veg Farm)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('seller2','Pass@123','seller')">seller2 (Non-Veg)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('buyer1','Pass@123','buyer')">buyer1 (Buyer)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('ngo1','Pass@123','ngo')">ngo1 (NGO)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('admin1','Pass@123','admin')">admin1 (Admin)</button>
+            </div>
+          </div>-->
+        </div> 
+
+        <!-- REGISTER CARD -->
+        <div class="auth-card">
+          <div class="ui-card-head" style="margin-bottom:12px;">
+            <div>
+              <h2 class="ui-card-title" style="font-size:17px;" data-i18n="regHeading">Create Separate Account</h2>
+              <div class="ui-card-meta" data-i18n="regSub">Enter your own details. Stored permanently in browser storage.</div>
+            </div>
+            <span class="tag tag-veg">New User</span>
+          </div>
+
+          <form onsubmit="handleRegister(event)">
+            <div class="field-group">
+              <label data-i18n="lblRole">Select Role</label>
+              <select id="regRole" required>
+                <option value="seller">Seller (Farmer / Non-Veg Shop)</option>
+                <option value="buyer">Buyer (Hostel / Restaurant / Caterer)</option>
+                <option value="ngo">NGO / Orphanage</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+
+            <div class="grid-2-inner">
+              <div class="field-group">
+                <label>Unique Username</label>
+                <input type="text" id="regUsername" placeholder="e.g. my_farm_01" required />
+              </div>
+              <div class="field-group">
+                <label>Password (min 4 chars)</label>
+                <input type="password" id="regPassword" minlength="4" placeholder="Create password" required />
+              </div>
+            </div>
+
+            <div class="grid-2-inner">
+              <div class="field-group">
+                <label data-i18n="lblYourName">Your Name</label>
+                <input type="text" id="regName" placeholder="Your full name" required />
+              </div>
+              <div class="field-group">
+                <label data-i18n="lblOrg">Organization / Farm / Shop</label>
+                <input type="text" id="regOrg" placeholder="Organization name" required />
+              </div>
+            </div>
+
+            <div class="grid-2-inner">
+              <div class="field-group">
+                <label data-i18n="lblCity">City / Area</label>
+                <input type="text" id="regCity" placeholder="Your city" required />
+              </div>
+              <div class="field-group">
+                <label data-i18n="lblId">License / Kisan / FSSAI / NGO ID</label>
+                <input type="text" id="regLicense" placeholder="ID number" required />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-olive btn-block" data-i18n="btnCreateAccount">Create Account &amp; Enter</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: MAIN WORKSPACE (SHOWN ONLY AFTER LOGIN / REGISTER) -->
+  <div id="mainWorkspaceWrap" style="display:none;">
+    <section class="stage-bar">
+      <div class="wrap">
+        <div class="stage-card">
+          <div class="session-pill-bar" id="sessionInfoBar"></div>
+
+          <div class="device-switch" role="group" aria-label="Device Frame">
+            <button type="button" class="device-btn active" id="devBtn-both" onclick="setDeviceMode('both')" data-i18n="devBoth">Mobile + Desktop</button>
+            <button type="button" class="device-btn" id="devBtn-mobile" onclick="setDeviceMode('mobile')" data-i18n="devMobile">Mobile</button>
+            <button type="button" class="device-btn" id="devBtn-desktop" onclick="setDeviceMode('desktop')" data-i18n="devDesktop">Desktop</button>
+          </div>
+        </div>
+
+        <!-- 4-STEP PRODUCT FLOW MAP (LOCKED TO LOGGED-IN USER ROLE) -->
+        <div class="flow-strip">
+          <div class="flow-node" id="flowNode-seller">
+            <div style="display:flex; align-items:center; gap:9px;">
+              <span class="flow-step-num">1</span>
+              <div>
+                <div class="flow-node-title" data-i18n="flow1Title">List Fresh Stock</div>
+                <div class="flow-node-sub" data-i18n="flow1Sub">Farms &amp; Non-Veg Shops</div>
+              </div>
+            </div>
+            <span class="tag tag-veg">Seller</span>
+          </div>
+
+          <div class="flow-node" id="flowNode-buyer">
+            <div style="display:flex; align-items:center; gap:9px;">
+              <span class="flow-step-num">2</span>
+              <div>
+                <div class="flow-node-title" data-i18n="flow2Title">Order &amp; Share Food</div>
+                <div class="flow-node-sub" data-i18n="flow2Sub">Hostels, Hotels &amp; Caterers</div>
+              </div>
+            </div>
+            <span class="tag tag-surplus">Buyer</span>
+          </div>
+
+          <div class="flow-node" id="flowNode-ngo">
+            <div style="display:flex; align-items:center; gap:9px;">
+              <span class="flow-step-num">3</span>
+              <div>
+                <div class="flow-node-title" data-i18n="flow3Title">Claim Surplus Meals</div>
+                <div class="flow-node-sub" data-i18n="flow3Sub">NGOs &amp; Orphanages</div>
+              </div>
+            </div>
+            <span class="tag tag-nonveg">NGO</span>
+          </div>
+
+          <div class="flow-node" id="flowNode-admin">
+            <div style="display:flex; align-items:center; gap:9px;">
+              <span class="flow-step-num">4</span>
+              <div>
+                <div class="flow-node-title" data-i18n="flow4Title">Verify Partners</div>
+                <div class="flow-node-sub" data-i18n="flow4Sub">ID &amp; License Check</div>
+              </div>
+            </div>
+            <span class="tag tag-neutral">Admin</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEVICE FRAMES SHOWCASE -->
+    <main class="showcase-area">
+      <div class="wrap">
+        <div class="showcase-layout" id="showcaseLayout">
+
+          <!-- MOBILE DEVICE FRAME -->
+          <div id="mobileFrameWrap">
+            <div class="phone-outer">
+              <div class="phone-screen">
+                <div class="phone-notch-bar">
+                  <span id="phoneClockBadge">+0h</span>
+                  <div class="phone-island"></div>
+                  <span id="phoneProfileTag">Role</span>
+                </div>
+
+                <div class="app-topbar">
+                  <div>
+                    <div class="app-screen-title" id="mobileScreenTitle">Workspace</div>
+                    <div class="app-screen-sub" id="mobileScreenSub">Role View</div>
+                  </div>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="logoutUser()">Exit</button>
+                </div>
+
+                <div class="app-body" id="mobileAppBody"></div>
+
+                <nav class="app-bottom-nav">
+                  <button type="button" class="app-nav-item active" id="mTab-task" onclick="setSubView('task')">
+                    <span>⚡</span>
+                    <span data-i18n="navTask">My Task</span>
+                  </button>
+                  <button type="button" class="app-nav-item" id="mTab-profile" onclick="setSubView('profile')">
+                    <span>👤</span>
+                    <span data-i18n="navAccount">Account</span>
+                  </button>
+                </nav>
+              </div>
+            </div>
+          </div>
+
+          <!-- DESKTOP / TABLET DEVICE FRAME -->
+          <div id="desktopFrameWrap">
+            <div class="desktop-outer">
+              <div class="desktop-screen">
+                <div class="browser-chrome">
+                  <div class="browser-dots">
+                    <span class="browser-dot"></span>
+                    <span class="browser-dot"></span>
+                    <span class="browser-dot"></span>
+                  </div>
+                  <div class="browser-url" id="desktopUrlBar">farmconnect.app / workspace</div>
+                  <span class="tag tag-neutral" id="desktopProfilePill">Active Session</span>
+                </div>
+
+                <div class="app-topbar">
+                  <div>
+                    <div class="app-screen-title" id="desktopScreenTitle">Workspace</div>
+                    <div class="app-screen-sub" id="desktopScreenSub">Role View</div>
+                  </div>
+                  <div style="display:flex; gap:8px; align-items:center;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="setSubView('task')" data-i18n="navTask">My Task</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="setSubView('profile')" data-i18n="btnYourProfile">Your Profile</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="logoutUser()">Logout</button>
+                  </div>
+                </div>
+
+                <div class="app-body" id="desktopAppBody"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- KG ORDER MODAL -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal-box">
+      <div class="ui-card-head" style="margin-bottom: 12px;">
+        <div>
+          <h3 class="ui-card-title" id="orderModalItemTitle">Order Stock</h3>
+          <div class="ui-card-meta" id="orderModalItemMeta"></div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeOrderModal()">✕</button>
+      </div>
+
+      <form onsubmit="handlePlaceOrder(event)">
+        <div class="field-group">
+          <label data-i18n="lblOrderKg">Quantity (kg)</label>
+          <input type="number" id="orderKgInput" min="1" required oninput="refreshOrderTotal()" />
+        </div>
+
+        <div class="ui-card" style="background: var(--bg-subtle); margin-bottom: 14px; padding: 10px 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ui-card-meta" data-i18n="lblPayable">Total Amount</span>
+            <strong id="orderPayableText" style="font-size: 16px;">₹0</strong>
+          </div>
+        </div>
+
+        <div class="grid-2-inner">
+          <button type="button" class="btn btn-outline" onclick="closeOrderModal()" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btnConfirmOrder">Confirm Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       6-LANGUAGE UI LOCALIZATION (EN, TA, HI, TE, KN, ML)
+       ========================================================================= */
+    let lang = "en";
+
+    const dict = {
+      en: {
+        headerTag: "Direct Supply & Surplus Food Network",
+        statusLoggedOut: "Step 1: Sign In",
+        btnClock: "+12h",
+        btnYourProfile: "Your Profile",
+        gateBannerTitle: "Role-Isolated Portal — Sign In to Open Your Workspace",
+        gateBannerSub: "Only the task interface belonging to your logged-in account role will open next.",
+        gateBannerTag: "Seller · Buyer · NGO · Admin",
+        loginHeading: "Sign In to Your Account",
+        loginSub: "Each role opens only its dedicated workspace.",
+        lblRoleCheck: "Role Check",
+        btnSignIn: "Sign In & Open Main Page",
+        regHeading: "Create Separate Account",
+        regSub: "Enter your own details. Stored permanently in browser storage.",
+        btnCreateAccount: "Create Account & Enter",
+        devBoth: "Mobile + Desktop",
+        devMobile: "Mobile",
+        devDesktop: "Desktop",
+        flow1Title: "List Fresh Stock",
+        flow1Sub: "Farms & Non-Veg Shops",
+        flow2Title: "Order & Share Food",
+        flow2Sub: "Hostels, Hotels & Caterers",
+        flow3Title: "Claim Surplus Meals",
+        flow3Sub: "NGOs & Orphanages",
+        flow4Title: "Verify Partners",
+        flow4Sub: "ID & License Check",
+        navTask: "My Task",
+        navAccount: "Account",
+        lblRole: "Role",
+        lblYourName: "Your Name",
+        lblOrg: "Organization / Farm / Shop",
+        lblCity: "City / Area",
+        lblId: "License / Kisan / FSSAI / NGO ID",
+        lblOrderKg: "Quantity (kg)",
+        lblPayable: "Total Amount",
+        btnCancel: "Cancel",
+        btnConfirmOrder: "Confirm Order"
+      },
+      ta: {
+        headerTag: "நேரடி விநியோகம் & மிகுதி உணவு வலைப்பின்னல்",
+        statusLoggedOut: "படி 1: உள்நுழைவு",
+        btnClock: "+12 மணி",
+        btnYourProfile: "உங்கள் விவரம்",
+        gateBannerTitle: "பங்கு-தனிமை தளம் — உங்கள் பணிப்பகுதியைத் திறக்க உள்நுழையவும்",
+        gateBannerSub: "உள்நுழைந்த கணக்கின் பங்குக்குரிய பணி மட்டுமே அடுத்த பக்கத்தில் திறக்கும்.",
+        gateBannerTag: "வழங்குபவர் · வாங்குபவர் · NGO · Admin",
+        loginHeading: "கணக்கில் உள்நுழையவும்",
+        loginSub: "உங்கள் பங்குக்குரிய பணிப்பகுதி மட்டுமே திறக்கும்.",
+        lblRoleCheck: "பங்கு சரிபார்ப்பு",
+        btnSignIn: "உள்நுழைந்து திறக்கவும்",
+        regHeading: "புதிய கணக்கு உருவாக்கவும்",
+        regSub: "உங்கள் விவரங்களை உள்ளிடவும். நிரந்தரமாகச் சேமிக்கப்படும்.",
+        btnCreateAccount: "கணக்கு உருவாக்கி உள்நுழை",
+        devBoth: "மொபைல் + டெஸ்க்டாப்",
+        devMobile: "மொபைல்",
+        devDesktop: "டெஸ்க்டாப்",
+        flow1Title: "இருப்பைப் பதிவிடு",
+        flow1Sub: "பண்ணை & அசைவக் கடை",
+        flow2Title: "ஆர்டர் & உணவு பகிர்வு",
+        flow2Sub: "விடுதி, ஹோட்டல் & கேட்டரிங்",
+        flow3Title: "உணவு பெறுதல்",
+        flow3Sub: "NGO & காப்பகங்கள்",
+        flow4Title: "கூட்டாளர் சரிபார்ப்பு",
+        flow4Sub: "உரிமம் & ஐடி சரிபார்ப்பு",
+        navTask: "என் பணி",
+        navAccount: "கணக்கு",
+        lblRole: "பங்கு",
+        lblYourName: "உங்கள் பெயர்",
+        lblOrg: "நிறுவனம் / பண்ணை / கடை",
+        lblCity: "ஊர் / பகுதி",
+        lblId: "உரிமம் / FSSAI / NGO ஐடி",
+        lblOrderKg: "அளவு (கிலோ)",
+        lblPayable: "மொத்தத் தொகை",
+        btnCancel: "ரத்து",
+        btnConfirmOrder: "ஆர்டர் செய்"
+      },
+      hi: {
+        headerTag: "सीधी आपूर्ति और अतिरिक्त भोजन नेटवर्क",
+        statusLoggedOut: "चरण 1: साइन इन",
+        btnClock: "+12 घंटे",
+        btnYourProfile: "आपकी प्रोफ़ाइल",
+        gateBannerTitle: "रोल-आइसोलेटेड पोर्टल — अपना कार्यक्षेत्र खोलने के लिए साइन इन करें",
+        gateBannerSub: "केवल आपके लॉगिन किए गए खाते की भूमिका का कार्य ही आगे खुलेगा।",
+        gateBannerTag: "विक्रेता · खरीदार · एनजीओ · एडमिन",
+        loginHeading: "अपने खाते में साइन इन करें",
+        loginSub: "प्रत्येक भूमिका के लिए केवल उसका कार्यक्षेत्र खुलता है।",
+        lblRoleCheck: "रोल जांच",
+        btnSignIn: "साइन इन करें",
+        regHeading: "नया अलग खाता बनाएं",
+        regSub: "अपना विवरण दर्ज करें। ब्राउज़र स्टोरेज में सुरक्षित रहेगा।",
+        btnCreateAccount: "खाता बनाएं और प्रवेश करें",
+        devBoth: "मोबाइल + डेस्कटॉप",
+        devMobile: "मोबाइल",
+        devDesktop: "डेस्कटॉप",
+        flow1Title: "स्टॉक सूचीबद्ध करें",
+        flow1Sub: "फार्म और नॉन-वेज दुकान",
+        flow2Title: "ऑर्डर और भोजन साझा",
+        flow2Sub: "हॉस्टल, होटल और कैटरर",
+        flow3Title: "भोजन दावा करें",
+        flow3Sub: "एनजीओ और अनाथालय",
+        flow4Title: "पार्टनर सत्यापन",
+        flow4Sub: "लाइसेंस व आईडी जांच",
+        navTask: "मेरा कार्य",
+        navAccount: "खाता",
+        lblRole: "भूमिका",
+        lblYourName: "आपका नाम",
+        lblOrg: "संगठन / फार्म / दुकान",
+        lblCity: "शहर / क्षेत्र",
+        lblId: "लाइसेंस / FSSAI / एनजीओ आईडी",
+        lblOrderKg: "मात्रा (किलो)",
+        lblPayable: "कुल राशि",
+        btnCancel: "रद्द करें",
+        btnConfirmOrder: "ऑर्डर पक्का करें"
+      },
+      te: {
+        headerTag: "నేరుగా సరఫరా & అదనపు ఆహార నెట్‌వర్క్",
+        statusLoggedOut: "దశ 1: సైన్ ఇన్",
+        btnClock: "+12గం",
+        btnYourProfile: "మీ ప్రొఫైల్",
+        gateBannerTitle: "రోల్-ఐసోలేటెడ్ పోర్టల్ — మీ వర్క్‌స్పేస్ తెరవడానికి సైన్ ఇన్ చేయండి",
+        gateBannerSub: "మీరు లాగిన్ అయిన ఖాతా పాత్రకు సంబంధించిన పని మాత్రమే తదుపరి తెరుచుకుంటుంది.",
+        gateBannerTag: "సరఫరాదారు · కొనుగోలుదారు · ఎన్జీఓ · అడ్మిన్",
+        loginHeading: "మీ ఖాతాలో సైన్ ఇన్ చేయండి",
+        loginSub: "ప్రతి పాత్రకు దాని ప్రత్యేక వర్క్‌స్పేస్ మాత్రమే తెరుచుకుంటుంది.",
+        lblRoleCheck: "రోల్ తనిఖీ",
+        btnSignIn: "సైన్ ఇన్ చేయండి",
+        regHeading: "కొత్త ఖాతా సృష్టించండి",
+        regSub: "మీ వివరాలు నమోదు చేయండి. శాశ్వతంగా నిల్వ ఉంటుంది.",
+        btnCreateAccount: "ఖాతా సృష్టించి తెరవండి",
+        devBoth: "మొబైల్ + డెస్క్‌టాప్",
+        devMobile: "మొబైల్",
+        devDesktop: "డెస్క్‌టాప్",
+        flow1Title: "స్టాక్ నమోదు",
+        flow1Sub: "ఫామ్స్ & నాన్-వెజ్ షాప్స్",
+        flow2Title: "ఆర్డర్ & ఆహార భాగస్వామ్యం",
+        flow2Sub: "హాస్టల్స్, హోటల్స్ & క్యాటరర్స్",
+        flow3Title: "భోజనం క్లెయిమ్",
+        flow3Sub: "ఎన్జీఓలు & అనాథాశ్రమాలు",
+        flow4Title: "భాగస్వామి ధృవీకరణ",
+        flow4Sub: "లైసెన్స్ & ఐడి తనిఖీ",
+        navTask: "నా పని",
+        navAccount: "ఖాతా",
+        lblRole: "పాత్ర",
+        lblYourName: "మీ పేరు",
+        lblOrg: "సంస్థ / ఫామ్ / దుకాణం",
+        lblCity: "నగరం / ప్రాంతం",
+        lblId: "లైసెన్స్ / FSSAI / ఎన్జీఓ ఐడి",
+        lblOrderKg: "పరిమాణం (కిలోలు)",
+        lblPayable: "మొత్తం మొత్తం",
+        btnCancel: "రద్దు",
+        btnConfirmOrder: "ఆర్డర్ నిర్ధారించండి"
+      },
+      kn: {
+        headerTag: "ನೇರ ಪೂರೈಕೆ ಮತ್ತು ಹೆಚ್ಚುವರಿ ಆಹಾರ ಜಾಲ",
+        statusLoggedOut: "ಹಂತ 1: ಸೈನ್ ಇನ್",
+        btnClock: "+12ಗಂ",
+        btnYourProfile: "ನಿಮ್ಮ ಪ್ರೊಫೈಲ್",
+        gateBannerTitle: "ರೋಲ್-ಐಸೋಲೇಟೆಡ್ ಪೋರ್ಟಲ್ — ನಿಮ್ಮ ಕಾರ್ಯಕ್ಷೇತ್ರ ತೆರೆಯಲು ಸೈನ್ ಇನ್ ಮಾಡಿ",
+        gateBannerSub: "ನೀವು ಲಾಗಿನ್ ಆಗಿರುವ ಖಾತೆಯ ಪಾತ್ರಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಕೆಲಸ ಮಾತ್ರ ಮುಂದೆ ತೆರೆಯುತ್ತದೆ.",
+        gateBannerTag: "ಪೂರೈಕೆದಾರ · ಖರೀದಿದಾರ · ಎನ್‌ಜಿಒ · ಅಡ್ಮಿನ್",
+        loginHeading: "ನಿಮ್ಮ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ",
+        loginSub: "ಪ್ರತಿ ಪಾತ್ರಕ್ಕೆ ಅದರ ಪ್ರತ್ಯೇಕ ಕಾರ್ಯಕ್ಷೇತ್ರ ಮಾತ್ರ ತೆರೆಯುತ್ತದೆ.",
+        lblRoleCheck: "ಪಾತ್ರ ಪರಿಶೀಲನೆ",
+        btnSignIn: "ಸೈನ್ ಇನ್ ಮಾಡಿ",
+        regHeading: "ಹೊಸ ಖಾತೆ ರಚಿಸಿ",
+        regSub: "ನಿಮ್ಮ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ. ಶಾಶ್ವತವಾಗಿ ಉಳಿಯುತ್ತದೆ.",
+        btnCreateAccount: "ಖಾತೆ ರಚಿಸಿ ಮತ್ತು ತೆರೆಯಿರಿ",
+        devBoth: "ಮೊಬೈಲ್ + ಡೆಸ್ಕ್‌ಟಾಪ್",
+        devMobile: "ಮೊಬೈಲ್",
+        devDesktop: "ಡೆಸ್ಕ್‌ಟಾಪ್",
+        flow1Title: "ಸ್ಟಾಕ್ ಪಟ್ಟಿ ಮಾಡಿ",
+        flow1Sub: "ಫಾರ್ಮ್ & ನಾನ್-ವೆಜ್ ಅಂಗಡಿ",
+        flow2Title: "ಆರ್ಡರ್ & ಊಟ ಹಂಚಿಕೆ",
+        flow2Sub: "ಹಾಸ್ಟೆಲ್, ಹೋಟೆಲ್ & ಕ್ಯಾಟರರ್",
+        flow3Title: "ಊಟ ಪಡೆಯಿರಿ",
+        flow3Sub: "ಎನ್‌ಜಿಒ & ಅನಾಥಾಶ್ರಮ",
+        flow4Title: "ಪಾಲುದಾರ ಪರಿಶೀಲನೆ",
+        flow4Sub: "ಪರವಾನಗಿ & ಐಡಿ ಪರಿಶೀಲನೆ",
+        navTask: "ನನ್ನ ಕೆಲಸ",
+        navAccount: "ಖಾತೆ",
+        lblRole: "ಪಾತ್ರ",
+        lblYourName: "ನಿಮ್ಮ ಹೆಸರು",
+        lblOrg: "ಸಂಸ್ಥೆ / ಫಾರ್ಮ್ / ಅಂಗಡಿ",
+        lblCity: "ನಗರ / ಪ್ರದೇಶ",
+        lblId: "ಪರವಾನಗಿ /FSSAI / ಎನ್‌ಜಿಒ ಐಡಿ",
+        lblOrderKg: "ಪ್ರಮಾಣ (ಕೆಜಿ)",
+        lblPayable: "ಒಟ್ಟು ಮೊತ್ತ",
+        btnCancel: "ರದ್ದು",
+        btnConfirmOrder: "ಆರ್ಡರ್ ಖಚಿತಪಡಿಸಿ"
+      },
+      ml: {
+        headerTag: "നേരിട്ടുള്ള വിതരണവും മിച്ചഭക്ഷണ ശൃംഖലയും",
+        statusLoggedOut: "ഘട്ടം 1: സൈൻ ഇൻ",
+        btnClock: "+12മണി",
+        btnYourProfile: "നിങ്ങളുടെ പ്രൊഫൈൽ",
+        gateBannerTitle: "റോൾ-ഐസൊലേറ്റഡ് പോർട്ടൽ — നിങ്ങളുടെ വർക്ക്‌സ്‌പേസ് തുറക്കാൻ സൈൻ ഇൻ ചെയ്യുക",
+        gateBannerSub: "നിങ്ങൾ ലോഗിൻ ചെയ്ത അക്കൗണ്ടിന്റെ റോളിനുള്ള ടാസ്ക് മാത്രമേ അടുത്തതായി തുറക്കുകയുള്ളൂ.",
+        gateBannerTag: "വിതരണക്കാരൻ · വാങ്ങുന്നയാൾ · എൻജിഒ · അഡ്മിൻ",
+        loginHeading: "നിങ്ങളുടെ അക്കൗണ്ടിലേക്ക് സൈൻ ഇൻ ചെയ്യുക",
+        loginSub: "ഓരോ റോളിനും അതിന്റേതായ വർക്ക്‌സ്‌പേസ് മാത്രമേ തുറക്കുകയുള്ളൂ.",
+        lblRoleCheck: "റോൾ പരിശോധന",
+        btnSignIn: "സൈൻ ഇൻ ചെയ്യുക",
+        regHeading: "പുതിയ അക്കൗണ്ട് സൃഷ്ടിക്കുക",
+        regSub: "നിങ്ങളുടെ വിവരങ്ങൾ നൽകുക. സ്ഥിരമായി സൂക്ഷിക്കപ്പെടും.",
+        btnCreateAccount: "അക്കൗണ്ട് സൃഷ്ടിച്ച് തുറക്കുക",
+        devBoth: "മൊബൈൽ + ഡെസ്ക്ടോപ്പ്",
+        devMobile: "മൊബൈൽ",
+        devDesktop: "ഡെസ്ക്ടോപ്പ്",
+        flow1Title: "സ്റ്റോക്ക് ലിസ്റ്റ് ചെയ്യുക",
+        flow1Sub: "ഫാം & നോൺ-വെജ് കട",
+        flow2Title: "ഓർഡർ & ഭക്ഷണം പങ്കിടൽ",
+        flow2Sub: "ഹോസ്റ്റൽ, ഹോട്ടൽ & കാറ്ററർ",
+        flow3Title: "ഭക്ഷണം സ്വീകരിക്കുക",
+        flow3Sub: "എൻജിഒ & അനാഥാലയങ്ങൾ",
+        flow4Title: "പങ്കാളി പരിശോധന",
+        flow4Sub: "ലൈസൻസ് & ഐഡി പരിശോധന",
+        navTask: "എന്റെ ജോലി",
+        navAccount: "അക്കൗണ്ട്",
+        lblRole: "റോൾ",
+        lblYourName: "നിങ്ങളുടെ പേര്",
+        lblOrg: "സ്ഥാപനം / ഫാം / കട",
+        lblCity: "നഗരം / സ്ഥലം",
+        lblId: "ലൈസൻസ് / FSSAI / എൻജിഒ ഐഡി",
+        lblOrderKg: "അളവ് (കിലോ)",
+        lblPayable: "ആകെ തുക",
+        btnCancel: "റദ്ദാക്കുക",
+        btnConfirmOrder: "ഓർഡർ ഉറപ്പാക്കുക"
+      }
+    };
+
+    function tr(key) {
+      return (dict[lang] && dict[lang][key]) || dict.en[key] || key;
+    }
+
+    function applyLabels() {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        el.innerText = tr(el.getAttribute("data-i18n"));
+      });
+    }
+
+    function setLanguage(nextLang) {
+      lang = nextLang;
+      applyLabels();
+      renderApp();
+      showToast(document.getElementById("langSelect").selectedOptions[0].text);
+    }
+
+    /* =========================================================================
+       PERSISTENT STATE (SEPARATE ACCOUNTS + ROLE-ISOLATED WORKSPACES)
+       ========================================================================= */
+    const DB_KEY = "farmconnect_working_visual_proto_v3";
+
+    function initialData() {
+      return {
+        currentUser: null,
+        subView: "task",
+        deviceMode: "both",
+        marketFilter: "all",
+        ngoFilter: "all",
+        elapsedHours: 0,
+        orderedKg: 0,
+        donatedServings: 0,
+        accounts: [
+          { id: "A1", username: "seller1", password: "Pass@123", role: "seller", name: "Ramesh Kumar", org: "Green Valley Veg Farm", city: "Coimbatore", license: "KISAN-TN-1042", verified: true },
+          { id: "A2", username: "seller2", password: "Pass@123", role: "seller", name: "Selvam P", org: "Fresh Cuts Poultry & Meat", city: "Coimbatore", license: "FSSAI-22419801", verified: true },
+          { id: "A3", username: "buyer1", password: "Pass@123", role: "buyer", name: "Anitha Menon", org: "Campus Hostel & Mess", city: "Coimbatore", license: "FSSAI-12400987", verified: true },
+          { id: "A4", username: "ngo1", password: "Pass@123", role: "ngo", name: "Karthik Raja", org: "Anbu Illam Trust & Orphanage", city: "Coimbatore", license: "NGO-TN-8891", verified: true },
+          { id: "A5", username: "admin1", password: "Pass@123", role: "admin", name: "Platform Admin", org: "FarmConnect Governance", city: "Chennai", license: "ADMIN-ROOT-01", verified: true }
+        ],
+        stockItems: [
+          { id: "S1", sellerUsername: "seller1", name: "Country Tomato", supplier: "Green Valley Veg Farm", diet: "Veg", qtyKg: 120, price: 28, shelfHours: 24, location: "Coimbatore", surplus: true },
+          { id: "S2", sellerUsername: "seller2", name: "Fresh Chicken Cuts", supplier: "Fresh Cuts Poultry & Meat", diet: "Non-Veg", qtyKg: 80, price: 185, shelfHours: 16, location: "Coimbatore", surplus: true },
+          { id: "S3", sellerUsername: "seller1", name: "Bhendi & Greens", supplier: "Green Valley Veg Farm", diet: "Veg", qtyKg: 95, price: 24, shelfHours: 48, location: "Pollachi", surplus: false },
+          { id: "S4", sellerUsername: "seller2", name: "Fresh Seer Fish", supplier: "Fresh Cuts Poultry & Meat", diet: "Non-Veg", qtyKg: 50, price: 320, shelfHours: 14, location: "Coimbatore", surplus: false }
+        ],
+        orders: [],
+        mealBatches: [
+          { id: "M1", donorUsername: "buyer1", desc: "Vegetable Pulao & Dal", donor: "Campus Hostel & Mess", diet: "Veg", servings: 90, safeHours: 4, location: "Coimbatore", claimedBy: null },
+          { id: "M2", donorUsername: "buyer1", desc: "Chicken Biryani & Eggs", donor: "Campus Hostel & Mess", diet: "Non-Veg", servings: 75, safeHours: 3, location: "Coimbatore", claimedBy: null }
+        ]
+      };
+    }
+
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return initialData();
+        return { ...initialData(), ...JSON.parse(raw) };
+      } catch (_) {
+        return initialData();
+      }
+    }
+
+    let db = loadDb();
+    let activeOrderItemId = null;
+
+    function saveDb() {
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+      } catch (_) {}
+    }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.innerText = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function unitPrice(item) {
+      return item.surplus ? Math.max(1, Math.round(item.price * 0.7)) : item.price;
+    }
+
+    /* =========================================================================
+       AUTH GATE (LOGIN / REGISTER FIRST -> THEN MAIN WORKSPACE)
+       ========================================================================= */
+    function quickLogin(username, password, role) {
+      document.getElementById("loginUsername").value = username;
+      document.getElementById("loginPassword").value = password;
+      document.getElementById("loginRole").value = role;
+      attemptLogin(username, password, role);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const roleCheck = document.getElementById("loginRole").value;
+      attemptLogin(username, password, roleCheck);
+    }
+
+    function attemptLogin(username, password, roleCheck) {
+      const user = db.accounts.find(a => a.username.toLowerCase() === username.toLowerCase() && a.password === password);
+      if (!user) {
+        showToast("Invalid username or password");
+        return;
+      }
+      if (roleCheck && user.role !== roleCheck) {
+        showToast(`This account belongs to ${user.role.toUpperCase()}`);
+        return;
+      }
+
+      db.currentUser = { ...user };
+      db.subView = "task";
+      saveDb();
+      renderApp();
+      showToast(`Signed in as ${user.name} (${user.role.toUpperCase()})`);
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const role = document.getElementById("regRole").value;
+      const username = document.getElementById("regUsername").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const name = document.getElementById("regName").value.trim();
+      const org = document.getElementById("regOrg").value.trim();
+      const city = document.getElementById("regCity").value.trim();
+      const license = document.getElementById("regLicense").value.trim();
+
+      if (db.accounts.some(a => a.username.toLowerCase() === username.toLowerCase())) {
+        showToast("Username already exists");
+        return;
+      }
+
+      const newAccount = {
+        id: "A" + Date.now(),
+        username,
+        password,
+        role,
+        name,
+        org,
+        city,
+        license,
+        verified: role === "admin"
+      };
+
+      db.accounts.unshift(newAccount);
+      db.currentUser = { ...newAccount };
+      db.subView = "task";
+      saveDb();
+      e.target.reset();
+      renderApp();
+      showToast(`Created & opened ${org}`);
+    }
+
+    function logoutUser() {
+      db.currentUser = null;
+      db.subView = "task";
+      saveDb();
+      renderApp();
+      showToast("Logged out");
+    }
+
+    /* =========================================================================
+       DEVICE FRAME & SUBVIEW CONTROLS
+       ========================================================================= */
+    function setSubView(view) {
+      db.subView = view;
+      saveDb();
+      document.getElementById("mTab-task").classList.toggle("active", view === "task");
+      document.getElementById("mTab-profile").classList.toggle("active", view === "profile");
+      renderScreens();
+    }
+
+    function setDeviceMode(mode) {
+      db.deviceMode = mode;
+      saveDb();
+
+      ["both", "mobile", "desktop"].forEach(m => {
+        document.getElementById("devBtn-" + m).classList.toggle("active", m === mode);
+      });
+
+      const layout = document.getElementById("showcaseLayout");
+      const mobileWrap = document.getElementById("mobileFrameWrap");
+      const desktopWrap = document.getElementById("desktopFrameWrap");
+
+      if (mode === "mobile") {
+        layout.classList.remove("desktop-focus");
+        mobileWrap.style.display = "block";
+        desktopWrap.style.display = "none";
+      } else if (mode === "desktop") {
+        layout.classList.add("desktop-focus");
+        mobileWrap.style.display = "none";
+        desktopWrap.style.display = "block";
+      } else {
+        layout.classList.remove("desktop-focus");
+        mobileWrap.style.display = "block";
+        desktopWrap.style.display = "block";
+      }
+    }
+
+    /* =========================================================================
+       ROLE ACTIONS (SELLER, BUYER, NGO, ADMIN)
+       ========================================================================= */
+    function openOrderModal(itemId) {
+      const item = db.stockItems.find(s => s.id === itemId);
+      if (!item || item.qtyKg <= 0) return;
+      activeOrderItemId = itemId;
+      document.getElementById("orderModalItemTitle").innerText = item.name;
+      document.getElementById("orderModalItemMeta").innerText = `${item.supplier} · ₹${unitPrice(item)}/kg · ${item.qtyKg} kg left`;
+      const inp = document.getElementById("orderKgInput");
+      inp.max = item.qtyKg;
+      inp.value = Math.min(15, item.qtyKg);
+      refreshOrderTotal();
+      document.getElementById("orderModal").classList.add("open");
+    }
+
+    function closeOrderModal() {
+      activeOrderItemId = null;
+      document.getElementById("orderModal").classList.remove("open");
+    }
+
+    function refreshOrderTotal() {
+      const item = db.stockItems.find(s => s.id === activeOrderItemId);
+      if (!item) return;
+      const qty = Math.max(0, Number(document.getElementById("orderKgInput").value) || 0);
+      document.getElementById("orderPayableText").innerText = "₹" + (qty * unitPrice(item)).toLocaleString("en-IN");
+    }
+
+    function handlePlaceOrder(e) {
+      e.preventDefault();
+      const u = db.currentUser;
+      const item = db.stockItems.find(s => s.id === activeOrderItemId);
+      if (!u || !item) return;
+      const qty = Number(document.getElementById("orderKgInput").value);
+      if (qty <= 0 || qty > item.qtyKg) return;
+
+      const amount = qty * unitPrice(item);
+      item.qtyKg -= qty;
+      db.orderedKg += qty;
+
+      db.orders.unshift({
+        id: "O" + Date.now(),
+        itemName: item.name,
+        diet: item.diet,
+        qtyKg: qty,
+        amount,
+        buyerUsername: u.username,
+        buyerOrg: u.org,
+        sellerUsername: item.sellerUsername,
+        supplierOrg: item.supplier
+      });
+
+      saveDb();
+      closeOrderModal();
+      renderScreens();
+      showToast(`Ordered ${qty} kg ${item.name}`);
+    }
+
+    function handlePublishStock(e, formPrefix = "d") {
+      e.preventDefault();
+      const u = db.currentUser;
+      if (!u) return;
+
+      const name = document.getElementById(formPrefix + "StockName").value.trim();
+      const diet = document.getElementById(formPrefix + "StockDiet").value;
+      const qtyKg = Number(document.getElementById(formPrefix + "StockQty").value);
+      const price = Number(document.getElementById(formPrefix + "StockPrice").value);
+      const shelfHours = Number(document.getElementById(formPrefix + "StockShelf").value);
+      const location = document.getElementById(formPrefix + "StockLoc").value.trim();
+      const surplus = document.getElementById(formPrefix + "StockSurplus").checked;
+
+      db.stockItems.unshift({
+        id: "S" + Date.now(),
+        sellerUsername: u.username,
+        name,
+        supplier: u.org,
+        diet,
+        qtyKg,
+        price,
+        shelfHours,
+        location: location || u.city,
+        surplus
+      });
+
+      saveDb();
+      renderScreens();
+      showToast(`Published ${qtyKg} kg ${name}`);
+    }
+
+    function toggleStockSurplus(itemId) {
+      const item = db.stockItems.find(s => s.id === itemId);
+      if (!item) return;
+      item.surplus = !item.surplus;
+      saveDb();
+      renderScreens();
+      showToast(item.surplus ? "30% Surplus enabled" : "Regular price restored");
+    }
+
+    function handlePostMeal(e, formPrefix = "d") {
+      e.preventDefault();
+      const u = db.currentUser;
+      if (!u) return;
+
+      const desc = document.getElementById(formPrefix + "MealDesc").value.trim();
+      const diet = document.getElementById(formPrefix + "MealDiet").value;
+      const servings = Number(document.getElementById(formPrefix + "MealServings").value);
+      const safeHours = Number(document.getElementById(formPrefix + "MealSafe").value);
+      const location = document.getElementById(formPrefix + "MealLoc").value.trim();
+
+      db.mealBatches.unshift({
+        id: "M" + Date.now(),
+        donorUsername: u.username,
+        desc,
+        donor: u.org,
+        diet,
+        servings,
+        safeHours,
+        location: location || u.city,
+        claimedBy: null
+      });
+
+      saveDb();
+      renderScreens();
+      showToast(`Posted ${servings} servings for NGO`);
+    }
+
+    function claimMealBatch(batchId) {
+      const u = db.currentUser;
+      const batch = db.mealBatches.find(m => m.id === batchId);
+      if (!u || !batch || batch.claimedBy) return;
+
+      batch.claimedBy = u.org;
+      db.donatedServings += Number(batch.servings || 0);
+      saveDb();
+      renderScreens();
+      showToast(`Claimed ${batch.servings} servings`);
+    }
+
+    function toggleAccountVerified(accId) {
+      const acc = db.accounts.find(a => a.id === accId);
+      if (!acc) return;
+      acc.verified = !acc.verified;
+      if (db.currentUser && db.currentUser.id === acc.id) {
+        db.currentUser.verified = acc.verified;
+      }
+      saveDb();
+      renderScreens();
+      showToast(acc.verified ? `Verified ${acc.org}` : `Marked ${acc.org} pending`);
+    }
+
+    function advanceClock12h() {
+      db.elapsedHours += 12;
+      db.stockItems.forEach(item => {
+        if (item.qtyKg > 0) {
+          item.shelfHours = Math.max(0, item.shelfHours - 12);
+          if (item.shelfHours <= 18 && !item.surplus) item.surplus = true;
+        }
+      });
+      db.mealBatches.forEach(batch => {
+        if (!batch.claimedBy) {
+          batch.safeHours = Math.max(0, batch.safeHours - 12);
+        }
+      });
+      saveDb();
+      renderScreens();
+      showToast(`+${db.elapsedHours}h elapsed`);
+    }
+
+    /* =========================================================================
+       ROLE-ISOLATED SCREEN RENDERERS (MOBILE + DESKTOP)
+       ========================================================================= */
+    function renderKpiStrip() {
+      const verifiedCount = db.accounts.filter(a => a.verified).length;
+      return `
+        <div class="kpi-mini-grid">
+          <div class="kpi-mini">
+            <div class="kpi-mini-label">Ordered</div>
+            <div class="kpi-mini-val">${db.orderedKg} kg</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-label">NGO Meals</div>
+            <div class="kpi-mini-val">${db.donatedServings}</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="kpi-mini-label">Verified</div>
+            <div class="kpi-mini-val">${verifiedCount}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSellerScreen(isMobile) {
+      const u = db.currentUser;
+      const p = isMobile ? "m" : "d";
+      const myStock = db.stockItems.filter(it => it.sellerUsername === u.username);
+      const myOrders = db.orders.filter(o => o.sellerUsername === u.username);
+
+      const formHtml = `
+        <div class="ui-card">
+          <div class="ui-card-title" style="margin-bottom:10px;">Add My Stock (${esc(u.org)})</div>
+          <form onsubmit="handlePublishStock(event, '${p}')">
+            <div class="field-group">
+              <label>Item Name</label>
+              <input type="text" id="${p}StockName" placeholder="Tomato / Chicken / Fish" required />
+            </div>
+            <div class="grid-2-inner">
+              <div class="field-group">
+                <label>Type</label>
+                <select id="${p}StockDiet">
+                  <option value="Veg">Veg</option>
+                  <option value="Non-Veg">Non-Veg</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>Stock (kg)</label>
+                <input type="number" id="${p}StockQty" value="60" min="1" required />
+              </div>
+            </div>
+            <div class="grid-2-inner">
+              <div class="field-group">
+                <label>Price/kg (₹)</label>
+                <input type="number" id="${p}StockPrice" value="35" min="1" required />
+              </div>
+              <div class="field-group">
+                <label>Shelf (hrs)</label>
+                <input type="number" id="${p}StockShelf" value="24" min="1" required />
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Pickup Hub</label>
+              <input type="text" id="${p}StockLoc" value="${esc(u.city)}" required />
+            </div>
+            <label style="display:flex; align-items:center; gap:6px; font-size:12px; margin-bottom:10px; cursor:pointer;">
+              <input type="checkbox" id="${p}StockSurplus" />
+              <span>30% Surplus Discount</span>
+            </label>
+            <button type="submit" class="btn btn-olive btn-sm btn-block">Publish Stock</button>
+          </form>
+        </div>
+      `;
+
+      const listHtml = `
+        <div class="ui-card">
+          <div class="ui-card-title" style="margin-bottom:10px;">My Listed Stock (${myStock.length})</div>
+          ${myStock.length ? myStock.map(it => `
+            <div class="ui-card" style="padding:10px 12px; margin-bottom:8px;">
+              <div class="ui-card-head" style="margin-bottom:4px;">
+                <div>
+                  <div class="ui-card-title" style="font-size:13px;">${esc(it.name)}</div>
+                  <div class="ui-card-meta">${it.qtyKg} kg · ₹${unitPrice(it)}/kg · ${it.shelfHours}h</div>
+                </div>
+                <span class="tag ${it.diet === "Non-Veg"? "tag-nonveg" : "tag-veg"}">${it.diet}</span>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleStockSurplus('${it.id}')">
+                ${it.surplus ? "Remove 30% Off" : "Set 30% Off"}
+              </button>
+            </div>
+          `).join("") : `<div class="ui-card-meta">No stock published under your account yet.</div>`}
+        </div>
+
+        <div class="ui-card">
+          <div class="ui-card-title" style="margin-bottom:8px;">Orders Received (${myOrders.length})</div>
+          ${myOrders.length ? myOrders.map(o => `
+            <div class="ui-card" style="padding:10px 12px; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; font-size:12.5px;">
+                <strong>${esc(o.itemName)} (${o.qtyKg} kg)</strong>
+                <strong>₹${o.amount}</strong>
+              </div>
+              <div class="ui-card-meta">Buyer: ${esc(o.buyerOrg)}</div>
+            </div>
+          `).join("") : `<div class="ui-card-meta">No orders received on your stock yet.</div>`}
+        </div>
+      `;
+
+      return isMobile
+        ? `${renderKpiStrip()}${formHtml}${listHtml}`
+        : `${renderKpiStrip()}<div class="grid-2-inner">${formHtml}<div>${listHtml}</div></div>`;
+    }
+
+    function renderBuyerScreen(isMobile) {
+      const u = db.currentUser;
+      const p = isMobile ? "m" : "d";
+      const items = db.stockItems.filter(it => {
+        if (it.qtyKg <= 0) return false;
+        if (db.marketFilter === "veg" && it.diet !== "Veg") return false;
+        if (db.marketFilter === "nonveg" && it.diet !== "Non-Veg") return false;
+        if (db.marketFilter === "surplus" && !it.surplus) return false;
+        return true;
+      });
+
+      const myOrders = db.orders.filter(o => o.buyerUsername === u.username);
+      const mySharedMeals = db.mealBatches.filter(m => m.donorUsername === u.username);
+
+      const filterChips = `
+        <div class="chips-row">
+          <button type="button" class="chip ${db.marketFilter === "all" ? "active" : ""}" onclick="db.marketFilter='all';saveDb();renderScreens();">All</button>
+          <button type="button" class="chip ${db.marketFilter === "veg" ? "active" : ""}" onclick="db.marketFilter='veg';saveDb();renderScreens();">Veg</button>
+          <button type="button" class="chip ${db.marketFilter === "nonveg" ? "active" : ""}" onclick="db.marketFilter='nonveg';saveDb();renderScreens();">Non-Veg</button>
+          <button type="button" class="chip ${db.marketFilter === "surplus" ? "active" : ""}" onclick="db.marketFilter='surplus';saveDb();renderScreens();">30% Surplus</button>
+        </div>
+      `;
+
+      const cards = items.map(it => {
+        const price = unitPrice(it);
+        const pct = Math.max(10, Math.min(100, Math.round((it.qtyKg / 150) * 100)));
+        const dietBadge = it.diet === "Non-Veg"
+          ? `<span class="tag tag-nonveg">Non-Veg</span>`
+          : `<span class="tag tag-veg">Veg</span>`;
+        const surplusBadge = it.surplus ? `<span class="tag tag-surplus">-30%</span>` : "";
+
+        return `
+          <div class="ui-card">
+            <div class="ui-card-head">
+              <div>
+                <div class="ui-card-title">${esc(it.name)}</div>
+                <div class="ui-card-meta">${esc(it.supplier)} · ${esc(it.location)}</div>
+              </div>
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                ${dietBadge}
+                ${surplusBadge}
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px;">
+              <span><strong>₹${price}/kg</strong> ${it.surplus ? `<s style="color:var(--text-muted);">₹${it.price}</s>` : ""}</span>
+              <span class="ui-card-meta">${it.qtyKg} kg · ${it.shelfHours}h</span>
+            </div>
+
+            <div class="progress-track">
+              <div class="progress-fill ${it.surplus ? "surplus" : (it.diet === "Non-Veg" ? "nonveg" : "")}" style="width:${pct}%;"></div>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-sm btn-block" onclick="openOrderModal('${it.id}')">Order Stock</button>
+          </div>
+        `;
+      }).join("");
+
+      const shareMealsCard = `
+        <div class="ui-card">
+          <div class="ui-card-title" style="margin-bottom:10px;">Share Extra Meals to NGOs</div>
+          <form onsubmit="handlePostMeal(event, '${p}')">
+            <div class="field-group">
+              <label>Meal Description</label>
+              <input type="text" id="${p}MealDesc" placeholder="Meals / Biryani / Curry" required />
+            </div>
+            <div class="grid-2-inner">
+              <div class="field-group">
+                <label>Diet</label>
+                <select id="${p}MealDiet">
+                  <option value="Veg">Veg</option>
+                  <option value="Non-Veg">Non-Veg</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>Servings</label>
+                <input type="number" id="${p}MealServings" value="50" min="1" required />
+              </div>
+            </div>
+            <div class="grid-2-inner">
+              <div class="field-group">
+                <label>Safe (hrs)</label>
+                <input type="number" id="${p}MealSafe" value="4" min="1" required />
+              </div>
+              <div class="field-group">
+                <label>Pickup Point</label>
+                <input type="text" id="${p}MealLoc" value="${esc(u.city)}" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-olive btn-sm btn-block">Post Surplus Meals</button>
+          </form>
+
+          <div class="ui-card-title" style="font-size:12.5px; margin-top:12px; margin-bottom:6px;">My Shared Meals (${mySharedMeals.length})</div>
+          ${mySharedMeals.length ? mySharedMeals.map(m => `
+            <div class="ui-card" style="padding:8px 10px; margin-bottom:6px; background:var(--bg-subtle);">
+              <div style="font-size:12px;"><strong>${esc(m.desc)}</strong> · ${m.servings} servings</div>
+              <div class="ui-card-meta">${m.claimedBy ? "Claimed by " + esc(m.claimedBy) : "Available for NGO pickup"}</div>
+            </div>
+          `).join("") : `<div class="ui-card-meta">No meals shared yet.</div>`}
+        </div>
+
+        <div class="ui-card">
+          <div class="ui-card-title" style="margin-bottom:8px;">My Placed Orders (${myOrders.length})</div>
+          ${myOrders.length ? myOrders.map(o => `
+            <div class="ui-card" style="padding:10px 12px; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; font-size:12.5px;">
+                <strong>${esc(o.itemName)} (${o.qtyKg} kg)</strong>
+                <strong>₹${o.amount}</strong>
+              </div>
+              <div class="ui-card-meta">From: ${esc(o.supplierOrg)}</div>
+            </div>
+          `).join("") : `<div class="ui-card-meta">No orders placed yet.</div>`}
+        </div>
+      `;
+
+      return isMobile
+        ? `${renderKpiStrip()}${filterChips}${cards}${shareMealsCard}`
+        : `${renderKpiStrip()}${filterChips}<div class="grid-2-inner"><div>${cards}</div><div>${shareMealsCard}</div></div>`;
+    }
+
+    function renderNgoScreen() {
+      const available = db.mealBatches.filter(m => !m.claimedBy && (db.ngoFilter === "all" || m.diet === db.ngoFilter));
+      const claimed = db.mealBatches.filter(m => !!m.claimedBy);
+
+      return `
+        ${renderKpiStrip()}
+        <div class="ui-card">
+          <div class="ui-card-head">
+            <div class="ui-card-title">NGO / Orphanage Surplus Pickup</div>
+            <div class="chips-row" style="margin-bottom:0;">
+              <button type="button" class="chip ${db.ngoFilter === "all" ? "active" : ""}" onclick="db.ngoFilter='all';saveDb();renderScreens();">All</button>
+              <button type="button" class="chip ${db.ngoFilter === "Veg" ? "active" : ""}" onclick="db.ngoFilter='Veg';saveDb();renderScreens();">Veg</button>
+              <button type="button" class="chip ${db.ngoFilter === "Non-Veg" ? "active" : ""}" onclick="db.ngoFilter='Non-Veg';saveDb();renderScreens();">Non-Veg</button>
+            </div>
+          </div>
+
+          ${available.length ? available.map(m => `
+            <div class="ui-card" style="padding:10px 12px; margin-bottom:8px;">
+              <div class="ui-card-head" style="margin-bottom:6px;">
+                <div>
+                  <div class="ui-card-title" style="font-size:13px;">${esc(m.desc)}</div>
+                  <div class="ui-card-meta">${esc(m.donor)} · ${m.servings} servings · ${m.safeHours}h safe · ${esc(m.location)}</div>
+                </div>
+                <span class="tag ${m.diet === "Non-Veg" ? "tag-nonveg" : "tag-veg"}">${m.diet}</span>
+              </div>
+              <button type="button" class="btn btn-olive btn-sm btn-block" onclick="claimMealBatch('${m.id}')">Accept &amp; Claim Meals</button>
+            </div>
+          `).join("") : `<div class="ui-card-meta" style="margin-bottom:8px;">No available batches in this filter.</div>`}
+
+          ${claimed.length ? `
+            <div class="ui-card-title" style="font-size:12.5px; margin-top:10px; margin-bottom:6px;">Claimed History</div>
+            ${claimed.map(c => `
+              <div class="ui-card" style="padding:8px 10px; margin-bottom:6px; background:var(--bg-subtle);">
+                <div style="font-size:12px;"><strong>${esc(c.desc)}</strong> · ${c.servings} servings</div>
+                <div class="ui-card-meta">Claimed by ${esc(c.claimedBy)}</div>
+              </div>
+            `).join("")}
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderAdminScreen() {
+      return `
+        ${renderKpiStrip()}
+        <div class="ui-card">
+          <div class="ui-card-head">
+            <div>
+              <div class="ui-card-title">Partner Verification Queue</div>
+              <div class="ui-card-meta">Approve or review registered Seller, Buyer &amp; NGO accounts.</div>
+            </div>
+            <span class="tag tag-neutral">${db.accounts.length} Accounts</span>
+          </div>
+
+          ${db.accounts.map(p => `
+            <div class="ui-card" style="padding:10px 12px; margin-bottom:8px;">
+              <div class="ui-card-head" style="margin-bottom:4px;">
+                <div>
+                  <div class="ui-card-title" style="font-size:13px;">${esc(p.org)} (${esc(p.name)})</div>
+                  <div class="ui-card-meta">@${esc(p.username)} · ${p.role.toUpperCase()} · ${esc(p.city)} · ID: ${esc(p.license)}</div>
+                </div>
+                <span class="tag ${p.verified ? "tag-veg" : "tag-nonveg"}">${p.verified ? "Verified" : "Pending"}</span>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleAccountVerified('${p.id}')">
+                ${p.verified ? "Set Pending" : "Verify Now"}
+              </button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderAccountScreen() {
+      const u = db.currentUser;
+      return `
+        <div class="ui-card">
+          <div class="ui-card-head">
+            <div>
+              <div class="ui-card-title">${esc(u.org)}</div>
+              <div class="ui-card-meta">${esc(u.name)} (@${esc(u.username)}) · ${u.role.toUpperCase()} · ${esc(u.city)}</div>
+            </div>
+            <span class="tag ${u.verified ? "tag-veg" : "tag-nonveg"}">${u.verified ? "Verified" : "Pending"}</span>
+          </div>
+          <div class="ui-card-meta" style="margin-bottom:12px;">License / ID: <strong>${esc(u.license)}</strong></div>
+          <div class="grid-2-inner">
+            <button type="button" class="btn btn-outline btn-sm" onclick="setSubView('task')">Back to My Task</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="logoutUser()">Logout &amp; Switch Account</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderScreens() {
+      const u = db.currentUser;
+      if (!u) return;
+
+      document.getElementById("phoneClockBadge").innerText = `+${db.elapsedHours}h`;
+      document.getElementById("phoneProfileTag").innerText = u.role.toUpperCase();
+      document.getElementById("desktopProfilePill").innerText = `${u.name} (@${u.username}) · ${u.org}`;
+
+      const roleMeta = {
+        seller: ["Seller Console", `${u.org} — Manage My Stock & Orders`, `farmconnect.app / seller / ${u.username}`],
+        buyer: ["Buyer Marketplace", `${u.org} — Order Stock & Share Extra Meals`, `farmconnect.app / buyer / ${u.username}`],
+        ngo: ["NGO Surplus Hub", `${u.org} — Claim Available Surplus Meals`, `farmconnect.app / ngo / ${u.username}`],
+        admin: ["Admin Verification", `${u.org} — License & ID Approval Queue`, `farmconnect.app / admin / ${u.username}`]
+      };
+
+      const [title, sub, url] = roleMeta[u.role] || roleMeta.buyer;
+      document.getElementById("mobileScreenTitle").innerText = title;
+      document.getElementById("mobileScreenSub").innerText = sub;
+      document.getElementById("desktopScreenTitle").innerText = title;
+      document.getElementById("desktopScreenSub").innerText = sub;
+      document.getElementById("desktopUrlBar").innerText = url;
+
+      if (db.subView === "profile") {
+        const profHtml = renderAccountScreen();
+        document.getElementById("mobileAppBody").innerHTML = profHtml;
+        document.getElementById("desktopAppBody").innerHTML = profHtml;
+        return;
+      }
+
+      if (u.role === "seller") {
+        document.getElementById("mobileAppBody").innerHTML = renderSellerScreen(true);
+        document.getElementById("desktopAppBody").innerHTML = renderSellerScreen(false);
+      } else if (u.role === "buyer") {
+        document.getElementById("mobileAppBody").innerHTML = renderBuyerScreen(true);
+        document.getElementById("desktopAppBody").innerHTML = renderBuyerScreen(false);
+      } else if (u.role === "ngo") {
+        const ngoHtml = renderNgoScreen();
+        document.getElementById("mobileAppBody").innerHTML = ngoHtml;
+        document.getElementById("desktopAppBody").innerHTML = ngoHtml;
+      } else if (u.role === "admin") {
+        const admHtml = renderAdminScreen();
+        document.getElementById("mobileAppBody").innerHTML = admHtml;
+        document.getElementById("desktopAppBody").innerHTML = admHtml;
+      }
+    }
+
+    function renderApp() {
+      const u = db.currentUser;
+      const authGate = document.getElementById("authGateSection");
+      const mainWrap = document.getElementById("mainWorkspaceWrap");
+      const loggedOutBadge = document.getElementById("loggedOutBadge");
+      const clockBtn = document.getElementById("clockBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      if (!u) {
+        authGate.style.display = "block";
+        mainWrap.style.display = "none";
+        loggedOutBadge.style.display = "inline-flex";
+        clockBtn.style.display = "none";
+        logoutBtn.style.display = "none";
+        return;
+      }
+
+      const latest = db.accounts.find(a => a.id === u.id);
+      if (latest) db.currentUser = { ...latest };
+
+      authGate.style.display = "none";
+      mainWrap.style.display = "block";
+      loggedOutBadge.style.display = "none";
+      clockBtn.style.display = "inline-flex";
+      logoutBtn.style.display = "inline-flex";
+      logoutBtn.innerText = `Logout (${db.currentUser.username})`;
+
+      const vTag = db.currentUser.verified
+        ? `<span class="tag tag-veg">Verified · ${esc(db.currentUser.license)}</span>`
+        : `<span class="tag tag-nonveg">Pending · ${esc(db.currentUser.license)}</span>`;
+
+      document.getElementById("sessionInfoBar").innerHTML = `
+        <strong>${esc(db.currentUser.name)}</strong> (@${esc(db.currentUser.username)}) · ${esc(db.currentUser.org)}
+        <span class="tag tag-surplus">${db.currentUser.role.toUpperCase()}</span>
+        ${vTag}
+      `;
+
+      ["seller", "buyer", "ngo", "admin"].forEach(r => {
+        const node = document.getElementById("flowNode-" + r);
+        if (node) node.classList.toggle("current", r === db.currentUser.role);
+      });
+
+      setDeviceMode(db.deviceMode || "both");
+      renderScreens();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      applyLabels();
+      renderApp();
+    });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabaseUrl = 'https://jsuhwrhsfocvqzzkdnaw.supabase.co';
+const supabaseAnonKey = 'sb_publishable_CsjZhIl4CnnCrtu3KoJipw_-yevN85P';
+const supabaseClient = supabase.createClient(supabaseUrl, supabaseAnonKey);
+async function signUpUser(email, password) {
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: email,
+    password: password,
+  });
+  if (error) console.error('Sign up error:', error.message);
+  else console.log('Sign up successful:', data);
+}
+
+async function signInUser(email, password) {
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: password,
+  });
+  if (error) console.error('Sign in error:', error.message);
+  else console.log('Sign in successful:', data);
+}
+document.getElementById('signup-btn').addEventListener('click', () => {
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  signUpUser(email, password);
+});
+
+document.getElementById('signin-btn').addEventListener('click', () => {
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  signInUser(email, password);
+});
+  </script>
+</body>
+</html>
+```
